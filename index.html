@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Zion System — Garcia Rações</title>
+<meta name="description" content="Zion System — app da Garcia Rações: vendas, ração a granel, estoque e sincronização no celular.">
+<meta name="theme-color" content="#3A2415">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Zion System">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: #3A2415; color: #F7F3EA;
+    display: flex; flex-direction: column; min-height: 100vh;
+  }
+  header {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 16px;
+    background: #2E1A0E;
+    border-bottom: 3px solid #D9A441;
+  }
+  header img { width: 44px; height: 44px; border-radius: 12px; }
+  header h1 { font-size: 19px; color: #fff; }
+  header p { font-size: 13px; color: #D9A441; }
+  #aviso-webview {
+    display: none; background: #D9A441; color: #2E1A0E;
+    padding: 12px 16px; font-weight: 700; font-size: 15px; text-align: center;
+  }
+  #aviso-webview a {
+    display: inline-block; margin-top: 8px; background: #2E1A0E; color: #fff;
+    padding: 10px 18px; border-radius: 10px; text-decoration: none;
+  }
+  main { flex: 1; position: relative; min-height: 0; }
+  iframe {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    border: 0; background: #F7F3EA;
+  }
+  #fallback {
+    display: none; position: absolute; inset: 0; background: #F7F3EA; color: #2E1A0E;
+    flex-direction: column; align-items: center; justify-content: center;
+    gap: 16px; padding: 24px; text-align: center;
+  }
+  #fallback img { width: 120px; height: 120px; border-radius: 24px; }
+  #fallback h2 { font-size: 22px; }
+  #fallback p { font-size: 15px; color: #6B5B4A; max-width: 340px; }
+  #fallback a {
+    background: #2E7D32; color: #fff; font-size: 18px; font-weight: 700;
+    padding: 14px 28px; border-radius: 12px; text-decoration: none;
+  }
+  #instalar {
+    display: none; position: fixed; left: 12px; right: 12px; bottom: 12px;
+    background: #2E7D32; color: #fff; font-size: 17px; font-weight: 700;
+    padding: 14px; border: 0; border-radius: 12px; z-index: 10;
+  }
+</style>
+</head>
+<body>
+<header>
+  <img src="./icon-192.png" alt="Garcia Rações">
+  <div>
+    <h1>Zion System</h1>
+    <p>Garcia Rações · acesso da loja</p>
+  </div>
+</header>
+
+<div id="aviso-webview">
+  Você abriu o link dentro de outro aplicativo (ex.: WhatsApp).<br>
+  Para instalar, abra no navegador do celular:
+  <br><a id="abrir-navegador" href="https://efsosud-rgb.github.io/zion-system-app/" target="_blank" rel="noopener">Abrir no Chrome / Safari</a>
+</div>
+
+<main>
+  <iframe id="app" src="https://muse.ai/s/zion-system-mobile-pwa-xvj6xjxurxu9xkqxd/SPCPODOtqC7XDmNGrNLm3ODutrLkweEvl6_9NoSpCVA" title="Zion System" allow="fullscreen"></iframe>
+  <div id="fallback">
+    <img src="./icon-512.png" alt="Zion System">
+    <h2>Zion System — Garcia Rações</h2>
+    <p>O app não abriu dentro desta página. Toque no botão abaixo para abrir o sistema.</p>
+    <a href="https://muse.ai/s/zion-system-mobile-pwa-xvj6xjxurxu9xkqxd/SPCPODOtqC7XDmNGrNLm3ODutrLkweEvl6_9NoSpCVA" target="_blank" rel="noopener">Abrir o Zion System</a>
+  </div>
+</main>
+
+<button id="instalar" type="button">Instalar o Zion System</button>
+
+<script>
+  // Registra o service worker (raiz) — critério de instalabilidade do Chrome.
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(function (e) { console.warn('SW:', e); });
+  }
+
+  // Aviso quando o link abre dentro de WhatsApp / Facebook / Instagram / webview.
+  var ua = navigator.userAgent || '';
+  var embutido = /WhatsApp|FBAN|FBAV|Instagram|Line|MicroMessenger|WebView|wv\)/i.test(ua);
+  if (embutido) {
+    document.getElementById('aviso-webview').style.display = 'block';
+  }
+
+  // Botão de instalação (beforeinstallprompt).
+  var promptAdiado = null;
+  var btn = document.getElementById('instalar');
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    promptAdiado = e;
+    btn.style.display = 'block';
+  });
+  btn.addEventListener('click', function () {
+    if (promptAdiado) {
+      promptAdiado.prompt();
+      promptAdiado.userChoice.then(function () { promptAdiado = null; btn.style.display = 'none'; });
+    }
+  });
+  window.addEventListener('appinstalled', function () { btn.style.display = 'none'; });
+
+  // Fallback: se o iframe for bloqueado (X-Frame-Options), mostrar o botão de abrir.
+  var iframe = document.getElementById('app');
+  var carregou = false;
+  iframe.addEventListener('load', function () { carregou = true; });
+  setTimeout(function () {
+    if (!carregou) {
+      try {
+        // Se conseguirmos ler o conteúdo, o iframe carregou de verdade.
+        var doc = iframe.contentDocument;
+        if (doc) return;
+      } catch (e) {
+        // Cross-origin bloqueado: não dá para confirmar; manter o iframe.
+        return;
+      }
+      document.getElementById('fallback').style.display = 'flex';
+    }
+  }, 8000);
+</script>
+</body>
+</html>
